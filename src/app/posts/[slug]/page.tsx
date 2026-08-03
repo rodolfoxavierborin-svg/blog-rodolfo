@@ -1,6 +1,19 @@
 import { Metadata } from 'next';
-import { notFound } from 'next-navigation';
-// Importe seu cliente do Supabase ou função de busca de posts aqui
+import { notFound } from 'next/navigation'; // CORRIGIDO: importação correta com barra
+
+// 1. CONFIGURAÇÕES GERAIS (Idealmente, BASE_URL viria de process.env.NEXT_PUBLIC_SITE_URL)
+const BASE_URL = 'https://blog.rodolfoxborin.com.br';
+const SITE_NAME = 'MeuBlog.ai';
+
+// 2. TIPAGEM ESTRUTURADA
+interface BlogPost {
+  title: string;
+  description: string;
+  content?: string;
+  publishedAt: string;
+  author: string;
+  coverImage: string;
+}
 
 interface Props {
   params: {
@@ -8,21 +21,30 @@ interface Props {
   };
 }
 
-// 1. GERAÇÃO DE METADADOS DINÂMICOS (SEO + OPEN GRAPH)
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = params;
-  
-  // Buscar os dados do post no Supabase (exemplo de busca)
-  // const post = await getPostBySlug(slug);
-  
-  // Exemplo de dados do post (substitua pela sua busca real no Supabase)
-  const post = {
+// 3. FUNÇÃO DE BUSCA ISOLADA (Pronta para o Supabase)
+// O Next.js 14 faz cache automático dessa requisição nativamente no App Router.
+async function getPostBySlug(slug: string): Promise<BlogPost | null> {
+  // TODO: Substituir pelo cliente do Supabase
+  // const { data, error } = await supabase.from('posts').select('*').eq('slug', slug).single();
+  // if (error || !data) return null;
+  // return data;
+
+  // Mock temporário para o build passar
+  if (!slug) return null;
+
+  return {
     title: "O primeiro artigo oficial sobre IA",
     description: "Um resumo curto de 2 linhas sobre o artigo e o impacto no ecossistema moderno.",
+    content: "Conteúdo completo do artigo...",
     publishedAt: "2026-07-31T00:00:00.000Z",
     author: "Rodolfo Borin",
-    coverImage: "https://blog.rodolfoxborin.com.br/og-image.jpg", // Imagem de capa
+    coverImage: `${BASE_URL}/og-image.jpg`,
   };
+}
+
+// 4. GERAÇÃO DE METADADOS DINÂMICOS (SEO + OPEN GRAPH)
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const post = await getPostBySlug(params.slug);
 
   if (!post) {
     return {
@@ -30,20 +52,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const url = `https://blog.rodolfoxborin.com.br/posts/${slug}`;
+  const postUrl = `${BASE_URL}/posts/${params.slug}`;
 
   return {
-    title: `${post.title} | Blog Rodolfo Borin`,
+    title: `${post.title} | ${SITE_NAME}`,
     description: post.description,
     authors: [{ name: post.author }],
     alternates: {
-      canonical: url,
+      canonical: postUrl,
     },
     openGraph: {
       title: post.title,
       description: post.description,
-      url: url,
-      siteName: "MeuBlog.ai",
+      url: postUrl,
+      siteName: SITE_NAME,
       locale: "pt_BR",
       type: "article",
       publishedTime: post.publishedAt,
@@ -66,52 +88,43 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+// 5. RENDERIZAÇÃO DA PÁGINA
 export default async function PostPage({ params }: Props) {
-  const { slug } = params;
-
-  // Busca do post para renderizar a página
-  const post = {
-    title: "O primeiro artigo oficial sobre IA",
-    description: "Um resumo curto de 2 linhas sobre o artigo.",
-    content: "Conteúdo completo do artigo...",
-    publishedAt: "2026-07-31T00:00:00.000Z",
-    author: "Rodolfo Borin",
-  };
+  const post = await getPostBySlug(params.slug);
 
   if (!post) {
-    notFound();
+    notFound(); // Redireciona para a página 404 customizada
   }
 
-  // 2. SCHEMA MARKUP JSON-LD (PARA O GOOGLE ENTENDER O CONTEÚDO)
+  // 6. SCHEMA MARKUP JSON-LD
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     "headline": post.title,
     "description": post.description,
-    "image": "https://blog.rodolfoxborin.com.br/og-image.jpg",
+    "image": post.coverImage,
     "datePublished": post.publishedAt,
     "author": {
       "@type": "Person",
       "name": post.author,
-      "url": "https://blog.rodolfoxborin.com.br"
+      "url": BASE_URL
     },
     "publisher": {
       "@type": "Organization",
-      "name": "MeuBlog.ai",
+      "name": SITE_NAME,
       "logo": {
         "@type": "ImageObject",
-        "url": "https://blog.rodolfoxborin.com.br/logo.png"
+        "url": `${BASE_URL}/logo.png`
       }
     },
     "mainEntityOfPage": {
       "@type": "WebPage",
-      "@id": `https://blog.rodolfoxborin.com.br/posts/${slug}`
+      "@id": `${BASE_URL}/posts/${params.slug}`
     }
   };
 
   return (
     <article className="max-w-4xl mx-auto py-8">
-      {/* Script do Schema JSON-LD injetado no HTML */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -119,10 +132,9 @@ export default async function PostPage({ params }: Props) {
 
       <h1 className="text-4xl font-bold mb-4">{post.title}</h1>
       <p className="text-gray-400 text-sm mb-8">
-        {post.author} • {post.publishedAt}
+        {post.author} • {new Date(post.publishedAt).toLocaleDateString('pt-BR')}
       </p>
       
-      {/* Conteúdo do Post */}
       <div className="prose prose-invert max-w-none">
         {post.content}
       </div>
