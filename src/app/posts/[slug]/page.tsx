@@ -1,15 +1,18 @@
 import { Metadata } from 'next';
-import { notFound } from 'next/navigation'; // CORRIGIDO: importação correta com barra
+import { notFound } from 'next/navigation';
+// Importação do cliente do Supabase. 
+// ATENÇÃO: Ajuste o caminho '@/lib/supabase' para onde o seu cliente estiver configurado.
+import { supabase } from '@/lib/supabase'; 
 
-// 1. CONFIGURAÇÕES GERAIS (Idealmente, BASE_URL viria de process.env.NEXT_PUBLIC_SITE_URL)
+// 1. CONFIGURAÇÕES GERAIS
 const BASE_URL = 'https://blog.rodolfoxborin.com.br';
 const SITE_NAME = 'MeuBlog.ai';
 
-// 2. TIPAGEM ESTRUTURADA
+// 2. TIPAGEM ESTRUTURADA (Deve bater exatamente com as colunas da sua tabela 'posts' no Supabase)
 interface BlogPost {
   title: string;
   description: string;
-  content?: string;
+  content: string;
   publishedAt: string;
   author: string;
   coverImage: string;
@@ -21,25 +24,24 @@ interface Props {
   };
 }
 
-// 3. FUNÇÃO DE BUSCA ISOLADA (Pronta para o Supabase)
-// O Next.js 14 faz cache automático dessa requisição nativamente no App Router.
+// 3. FUNÇÃO DE BUSCA REAL (Conectada ao Supabase)
 async function getPostBySlug(slug: string): Promise<BlogPost | null> {
-  // TODO: Substituir pelo cliente do Supabase
-  // const { data, error } = await supabase.from('posts').select('*').eq('slug', slug).single();
-  // if (error || !data) return null;
-  // return data;
-
-  // Mock temporário para o build passar
   if (!slug) return null;
 
-  return {
-    title: "O primeiro artigo oficial sobre IA",
-    description: "Um resumo curto de 2 linhas sobre o artigo e o impacto no ecossistema moderno.",
-    content: "Conteúdo completo do artigo...",
-    publishedAt: "2026-07-31T00:00:00.000Z",
-    author: "Rodolfo Borin",
-    coverImage: `${BASE_URL}/og-image.jpg`,
-  };
+  // Busca o post na tabela 'posts' onde a coluna 'slug' seja igual ao slug da URL
+  const { data, error } = await supabase
+    .from('posts')
+    .select('*')
+    .eq('slug', slug)
+    .single();
+
+  // Se houver erro na busca ou o post não existir, retorna nulo para disparar o 404
+  if (error || !data) {
+    console.error('Erro ao buscar post no Supabase:', error);
+    return null;
+  }
+
+  return data as BlogPost;
 }
 
 // 4. GERAÇÃO DE METADADOS DINÂMICOS (SEO + OPEN GRAPH)
@@ -93,7 +95,7 @@ export default async function PostPage({ params }: Props) {
   const post = await getPostBySlug(params.slug);
 
   if (!post) {
-    notFound(); // Redireciona para a página 404 customizada
+    notFound(); 
   }
 
   // 6. SCHEMA MARKUP JSON-LD
@@ -135,8 +137,8 @@ export default async function PostPage({ params }: Props) {
         {post.author} • {new Date(post.publishedAt).toLocaleDateString('pt-BR')}
       </p>
       
-      <div className="prose prose-invert max-w-none">
-        {post.content}
+      <div className="prose prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: post.content }}>
+        {/* Usando dangerouslySetInnerHTML assumindo que o conteúdo salvo no Supabase venha em HTML (ex: via Rich Text Editor) */}
       </div>
     </article>
   );
