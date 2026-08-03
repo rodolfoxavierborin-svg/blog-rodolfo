@@ -9,12 +9,14 @@ interface PostPageProps {
   };
 }
 
-// 1. SEO & METADADOS DINÂMICOS
-// Altera o título da aba do navegador para o título do artigo e ajusta a descrição no Google
+const BASE_URL = 'https://blog.rodolfoxborin.com.br';
+
+// 1. SEO & METADADOS DINÂMICOS AVANÇADOS
 export async function generateMetadata({ params }: PostPageProps): Promise<Metadata> {
+  // Adicionado banner_url e created_at na query
   const { data: post } = await supabase
     .from('posts')
-    .select('title, excerpt, content')
+    .select('title, excerpt, content, banner_url, created_at')
     .eq('slug', params.slug)
     .eq('published', true)
     .single();
@@ -26,14 +28,35 @@ export async function generateMetadata({ params }: PostPageProps): Promise<Metad
   }
 
   const description = post.excerpt || post.content?.substring(0, 160) || '';
+  const postUrl = `${BASE_URL}/posts/${params.slug}`;
+  const ogImage = post.banner_url || `${BASE_URL}/og-default.jpg`; // Coloque uma imagem padrão na pasta public
 
   return {
-    title: `${post.title} | Blog`,
+    title: `${post.title} | Rodolfo Borin`,
     description: description,
+    alternates: {
+      canonical: postUrl, // Evita punição de conteúdo duplicado no Google
+    },
     openGraph: {
       title: post.title,
       description: description,
+      url: postUrl,
+      siteName: 'Blog Rodolfo Borin',
+      images: [
+        {
+          url: ogImage,
+          width: 1200,
+          height: 630,
+        },
+      ],
       type: 'article',
+      publishedTime: post.created_at,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: post.title,
+      description: description,
+      images: [ogImage],
     },
   };
 }
@@ -52,7 +75,6 @@ export default async function PostPage({ params }: PostPageProps) {
     .single();
 
   // 3. TRATAMENTO DE 404
-  // Se der erro ou o post não existir no banco, redireciona para a tela de Not Found nativa
   if (error || !post) {
     notFound();
   }
@@ -65,9 +87,30 @@ export default async function PostPage({ params }: PostPageProps) {
     });
   };
 
+  // 4. ESTRUTURA DE DADOS PARA GEO (Generative Engine Optimization)
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.excerpt || post.content?.substring(0, 160),
+    image: post.banner_url || `${BASE_URL}/og-default.jpg`,
+    datePublished: post.created_at,
+    author: {
+      '@type': 'Person',
+      name: post.author_name || 'Rodolfo Borin',
+      url: BASE_URL,
+    },
+  };
+
   return (
     <article className="max-w-3xl mx-auto py-8 space-y-8">
-      {/* 4. BOTÃO VOLTAR PARA A HOME */}
+      {/* Script JSON-LD Injetado */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
+      {/* 5. BOTÃO VOLTAR PARA A HOME */}
       <Link
         href="/"
         className="inline-flex items-center gap-2 text-sm text-gray-400 hover:text-blue-400 transition-colors group"
@@ -106,7 +149,7 @@ export default async function PostPage({ params }: PostPageProps) {
         )}
       </div>
 
-      {/* Rodapé do Artigo com botão de voltar adicional */}
+      {/* Rodapé do Artigo */}
       <footer className="pt-8 border-t border-gray-800">
         <Link
           href="/"
