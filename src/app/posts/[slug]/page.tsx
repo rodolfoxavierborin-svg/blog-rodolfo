@@ -16,6 +16,7 @@ interface BlogPost {
   publishedAt: string;
   author: string;
   coverImage: string;
+  youtube_id?: string | null; // Adicionado para receber o ID do vídeo
 }
 
 interface Props {
@@ -98,8 +99,8 @@ export default async function PostPage({ params }: Props) {
     notFound(); 
   }
 
-  // 6. SCHEMA MARKUP JSON-LD
-  const jsonLd = {
+  // 6. SCHEMA MARKUP JSON-LD (Otimizado para SEO e GEO)
+  const jsonLd: Record<string, any> = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     "headline": post.title,
@@ -125,8 +126,21 @@ export default async function PostPage({ params }: Props) {
     }
   };
 
+  // Se houver vídeo, anexa o VideoObject ao Schema (Forte sinal de GEO)
+  if (post.youtube_id) {
+    jsonLd.video = {
+      "@type": "VideoObject",
+      "name": post.title,
+      "description": post.description,
+      "thumbnailUrl": `https://img.youtube.com/vi/${post.youtube_id}/maxresdefault.jpg`,
+      "uploadDate": post.publishedAt,
+      "embedUrl": `https://www.youtube-nocookie.com/embed/${post.youtube_id}`
+    };
+  }
+
   return (
     <article className="max-w-4xl mx-auto py-8">
+      {/* Injeção do Schema Markup */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -137,8 +151,23 @@ export default async function PostPage({ params }: Props) {
         {post.author} • {new Date(post.publishedAt).toLocaleDateString('pt-BR')}
       </p>
       
+      {/* 7. COMPONENTE DE VÍDEO (Exibido apenas se existir youtube_id) */}
+      {post.youtube_id && (
+        <div className="relative w-full aspect-video my-8 rounded-xl overflow-hidden shadow-lg bg-black">
+          <iframe
+            className="absolute top-0 left-0 w-full h-full"
+            src={`https://www.youtube-nocookie.com/embed/${post.youtube_id}`}
+            title={post.title}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+            loading="lazy"
+          />
+        </div>
+      )}
+
+      {/* Conteúdo em Texto */}
       <div className="prose prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: post.content }}>
-        {/* Usando dangerouslySetInnerHTML assumindo que o conteúdo salvo no Supabase venha em HTML (ex: via Rich Text Editor) */}
+        {/* Conteúdo HTML vindo do Supabase */}
       </div>
     </article>
   );
