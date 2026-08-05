@@ -112,7 +112,6 @@ export default async function PostPage({ params }: Props) {
   }
 
   // SISTEMA DE SHORTCODES (Arquitetura Escalável para CTAs)
-  // Texto do botão ajustado para PRETO (!text-black) com alta legibilidade
   const ctaLaraHtml = `
     <div class="not-prose mt-12 p-8 rounded-2xl bg-gradient-to-r from-emerald-950 to-gray-900 border border-emerald-500/30 text-center shadow-2xl">
       <h3 class="text-2xl font-bold text-white mb-3">
@@ -127,20 +126,24 @@ export default async function PostPage({ params }: Props) {
     </div>
   `;
 
-  // Realiza a substituição do shortcode pelo código real
-  const finalContent = post.content.replace(/\[CTA_LARA\]/g, ctaLaraHtml);
+  // Realiza a substituição do shortcode com validação de segurança
+  const finalContent = post.content 
+    ? post.content.replace(/\[CTA_LARA\]/g, ctaLaraHtml)
+    : '';
 
   return (
     <article className="max-w-4xl mx-auto py-8 px-4">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <h1 className="text-4xl font-bold mb-4 leading-tight">{post.title}</h1>
+      {/* Título Responsivo: text-2xl no mobile, cresce até text-4xl no desktop */}
+      <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 leading-tight">{post.title}</h1>
       
       <p className="text-gray-400 text-sm mb-8">
         Por <span className="text-gray-200 font-medium">{post.author || 'Rodolfo Borin'}</span>
       </p>
       
-      {post.youtube_id && (
+      {/* Mídia Hero Dinâmica: Exibe vídeo do YouTube se existir; caso contrário, exibe a imagem de capa */}
+      {post.youtube_id ? (
         <div className="relative w-full aspect-video my-8 rounded-xl overflow-hidden shadow-lg bg-black">
           <iframe
             className="absolute top-0 left-0 w-full h-full"
@@ -151,6 +154,16 @@ export default async function PostPage({ params }: Props) {
             loading="lazy"
           />
         </div>
+      ) : (
+        post.coverImage && (
+          <div className="relative w-full aspect-video my-8 rounded-xl overflow-hidden shadow-lg">
+            <img 
+              src={post.coverImage} 
+              alt={post.title} 
+              className="object-cover w-full h-full"
+            />
+          </div>
+        )
       )}
 
       {/* Conteúdo processado com o Shortcode */}
