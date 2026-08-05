@@ -2,7 +2,6 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { supabase } from '@/lib/supabase'; 
 
-// Força o Next.js a buscar os dados novos do Supabase SEMPRE (sem cache preso)
 export const revalidate = 0;
 
 const BASE_URL = 'https://blog.rodolfoxborin.com.br';
@@ -43,10 +42,7 @@ async function getPostBySlug(slug: string): Promise<BlogPost | null> {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await getPostBySlug(params.slug);
-
-  if (!post) {
-    return { title: "Artigo não encontrado" };
-  }
+  if (!post) return { title: "Artigo não encontrado" };
 
   const postUrl = `${BASE_URL}/posts/${params.slug}`;
 
@@ -101,10 +97,6 @@ export default async function PostPage({ params }: Props) {
         "@type": "ImageObject",
         "url": `${BASE_URL}/logo.png`
       }
-    },
-    "mainEntityOfPage": {
-      "@type": "WebPage",
-      "@id": `${BASE_URL}/posts/${params.slug}`
     }
   };
 
@@ -119,12 +111,28 @@ export default async function PostPage({ params }: Props) {
     };
   }
 
+  // SISTEMA DE SHORTCODES (Arquitetura Escalável para CTAs)
+  // Onde quer que você digite [CTA_LARA] no Supabase, esse bloco HTML será renderizado.
+  const ctaLaraHtml = `
+    <div class="not-prose mt-12 p-8 rounded-2xl bg-gradient-to-r from-emerald-950 to-gray-900 border border-emerald-500/30 text-center shadow-2xl">
+      <h3 class="text-2xl font-bold text-white mb-3">
+        Quer ver a Chama Lara rodando na prática?
+      </h3>
+      <p class="text-gray-300 text-base mb-6 max-w-2xl mx-auto">
+        Fale diretamente com a nossa inteligência artificial agora mesmo pelo WhatsApp e descubra como automatizar o atendimento da sua empresa.
+      </p>
+      <a href="https://wa.me/5511916636535?text=Ol%C3%A1!%20Vim%20pelo%20artigo%20do%20blog%20e%20quero%20testar%20a%20Chama%20Lara." target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center bg-emerald-500 hover:bg-emerald-600 text-black font-bold text-lg px-8 py-4 rounded-xl transition-all duration-200 transform hover:scale-105 shadow-lg shadow-emerald-500/20 no-underline">
+        💬 Chamar a Lara no WhatsApp agora
+      </a>
+    </div>
+  `;
+
+  // Realiza a substituição do shortcode pelo código real
+  const finalContent = post.content.replace(/\[CTA_LARA\]/g, ctaLaraHtml);
+
   return (
     <article className="max-w-4xl mx-auto py-8 px-4">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       <h1 className="text-4xl font-bold mb-4 leading-tight">{post.title}</h1>
       
@@ -145,10 +153,10 @@ export default async function PostPage({ params }: Props) {
         </div>
       )}
 
-      {/* RENDERIZAÇÃO DO CONTEÚDO */}
+      {/* Conteúdo processado com o Shortcode */}
       <div 
         className="prose prose-invert max-w-none text-lg leading-relaxed text-gray-200 [&>p]:mb-6 [&>h2]:mt-10 [&>h2]:mb-4 [&>h2]:text-2xl [&>h2]:font-bold [&>ul]:mb-6 [&>ol]:mb-6 [&_a]:text-emerald-400 [&_a]:font-semibold [&_a]:underline hover:[&_a]:text-emerald-300" 
-        dangerouslySetInnerHTML={{ __html: post.content }} 
+        dangerouslySetInnerHTML={{ __html: finalContent }} 
       />
     </article>
   );
