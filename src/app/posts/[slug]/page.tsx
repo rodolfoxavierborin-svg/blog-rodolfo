@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { supabase } from '@/lib/supabase'; 
 
+export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 const BASE_URL = 'https://blog.rodolfoxborin.com.br';
