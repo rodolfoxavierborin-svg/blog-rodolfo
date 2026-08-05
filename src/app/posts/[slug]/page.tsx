@@ -133,7 +133,7 @@ export default async function PostPage({ params }: Props) {
     : '';
 
   return (
-    <article className="max-w-4xl mx-auto py-8 px-4">
+    <article className="max-w-2xl mx-auto py-8 px-4">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       {/* TÍTULO RESPONSIVO: Fica harmonioso no celular e imponente no Desktop */}
