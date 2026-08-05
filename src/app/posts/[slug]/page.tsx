@@ -139,16 +139,19 @@ export default async function PostPage({ params }: Props) {
   }
 
   return (
-    <article className="max-w-4xl mx-auto py-8">
+    <article className="max-w-4xl mx-auto py-8 px-4">
       {/* Injeção do Schema Markup */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <h1 className="text-4xl font-bold mb-4">{post.title}</h1>
-      <p className="text-gray-400 text-sm mb-8">
-        {post.author} • {new Date(post.publishedAt).toLocaleDateString('pt-BR')}
+      {/* Título Principal aumentado (de text-4xl para md:text-5xl) */}
+      <h1 className="text-4xl md:text-5xl font-bold mb-4 leading-tight">{post.title}</h1>
+      
+      {/* Autor com fonte aumentada (de text-sm para text-base) e DATA REMOVIDA */}
+      <p className="text-gray-400 text-base mb-8">
+        Por <span className="text-gray-200 font-medium">{post.author}</span>
       </p>
       
       {/* 7. COMPONENTE DE VÍDEO (Exibido apenas se existir youtube_id) */}
@@ -165,8 +168,8 @@ export default async function PostPage({ params }: Props) {
         </div>
       )}
 
-      {/* Conteúdo em Texto */}
-      <div className="prose prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: post.content }}>
+      {/* Conteúdo em Texto: Aumentado usando text-lg e leading-relaxed */}
+      <div className="prose prose-invert max-w-none text-lg leading-relaxed text-gray-200" dangerouslySetInnerHTML={{ __html: post.content }}>
         {/* Conteúdo HTML vindo do Supabase */}
       </div>
     </article>
