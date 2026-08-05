@@ -1,14 +1,13 @@
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 // Importação do cliente do Supabase. 
-// ATENÇÃO: Ajuste o caminho '@/lib/supabase' para onde o seu cliente estiver configurado.
 import { supabase } from '@/lib/supabase'; 
 
 // 1. CONFIGURAÇÕES GERAIS
 const BASE_URL = 'https://blog.rodolfoxborin.com.br';
 const SITE_NAME = 'MeuBlog.ai';
 
-// 2. TIPAGEM ESTRUTURADA (Deve bater exatamente com as colunas da sua tabela 'posts' no Supabase)
+// 2. TIPAGEM ESTRUTURADA
 interface BlogPost {
   title: string;
   description: string;
@@ -16,7 +15,7 @@ interface BlogPost {
   publishedAt: string;
   author: string;
   coverImage: string;
-  youtube_id?: string | null; // Adicionado para receber o ID do vídeo
+  youtube_id?: string | null;
 }
 
 interface Props {
@@ -25,18 +24,16 @@ interface Props {
   };
 }
 
-// 3. FUNÇÃO DE BUSCA REAL (Conectada ao Supabase)
+// 3. FUNÇÃO DE BUSCA REAL (Supabase)
 async function getPostBySlug(slug: string): Promise<BlogPost | null> {
   if (!slug) return null;
 
-  // Busca o post na tabela 'posts' onde a coluna 'slug' seja igual ao slug da URL
   const { data, error } = await supabase
     .from('posts')
     .select('*')
     .eq('slug', slug)
     .single();
 
-  // Se houver erro na busca ou o post não existir, retorna nulo para disparar o 404
   if (error || !data) {
     console.error('Erro ao buscar post no Supabase:', error);
     return null;
@@ -60,7 +57,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${post.title} | ${SITE_NAME}`,
     description: post.description,
-    authors: [{ name: post.author }],
+    authors: [{ name: post.author || 'Rodolfo Borin' }],
     alternates: {
       canonical: postUrl,
     },
@@ -72,7 +69,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       locale: "pt_BR",
       type: "article",
       publishedTime: post.publishedAt,
-      authors: [post.author],
+      authors: [post.author || 'Rodolfo Borin'],
       images: [
         {
           url: post.coverImage,
@@ -99,7 +96,7 @@ export default async function PostPage({ params }: Props) {
     notFound(); 
   }
 
-  // 6. SCHEMA MARKUP JSON-LD (Otimizado para SEO e GEO)
+  // 6. SCHEMA MARKUP JSON-LD
   const jsonLd: Record<string, any> = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -109,7 +106,7 @@ export default async function PostPage({ params }: Props) {
     "datePublished": post.publishedAt,
     "author": {
       "@type": "Person",
-      "name": post.author,
+      "name": post.author || 'Rodolfo Borin',
       "url": BASE_URL
     },
     "publisher": {
@@ -126,7 +123,6 @@ export default async function PostPage({ params }: Props) {
     }
   };
 
-  // Se houver vídeo, anexa o VideoObject ao Schema (Forte sinal de GEO)
   if (post.youtube_id) {
     jsonLd.video = {
       "@type": "VideoObject",
@@ -140,21 +136,21 @@ export default async function PostPage({ params }: Props) {
 
   return (
     <article className="max-w-4xl mx-auto py-8 px-4">
-      {/* Injeção do Schema Markup */}
+      {/* Schema Markup */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Título Principal aumentado (de text-4xl para md:text-5xl) */}
-      <h1 className="text-4xl md:text-5xl font-bold mb-4 leading-tight">{post.title}</h1>
+      {/* Título de volta ao tamanho original (text-4xl) */}
+      <h1 className="text-4xl font-bold mb-4 leading-tight">{post.title}</h1>
       
-      {/* Autor com fonte aumentada (de text-sm para text-base) e DATA REMOVIDA */}
-      <p className="text-gray-400 text-base mb-8">
-        Por <span className="text-gray-200 font-medium">{post.author}</span>
+      {/* Exibição do Autor com fallback caso a coluna no Supabase esteja vazia */}
+      <p className="text-gray-400 text-sm mb-8">
+        Por <span className="text-gray-200 font-medium">{post.author || 'Rodolfo Borin'}</span>
       </p>
       
-      {/* 7. COMPONENTE DE VÍDEO (Exibido apenas se existir youtube_id) */}
+      {/* Player do YouTube */}
       {post.youtube_id && (
         <div className="relative w-full aspect-video my-8 rounded-xl overflow-hidden shadow-lg bg-black">
           <iframe
@@ -168,9 +164,8 @@ export default async function PostPage({ params }: Props) {
         </div>
       )}
 
-      {/* Conteúdo em Texto: Aumentado usando text-lg e leading-relaxed */}
+      {/* Texto do conteúdo MANTIDO com a fonte maior que gostou (text-lg) */}
       <div className="prose prose-invert max-w-none text-lg leading-relaxed text-gray-200" dangerouslySetInnerHTML={{ __html: post.content }}>
-        {/* Conteúdo HTML vindo do Supabase */}
       </div>
     </article>
   );
