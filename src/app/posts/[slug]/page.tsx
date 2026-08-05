@@ -164,9 +164,11 @@ export default async function PostPage({ params }: Props) {
         </div>
       )}
 
-      {/* Texto do conteúdo MANTIDO com a fonte maior que gostou (text-lg) */}
-      <div className="prose prose-invert max-w-none text-lg leading-relaxed text-gray-200" dangerouslySetInnerHTML={{ __html: post.content }}>
-      </div>
+      {/* Texto do conteúdo com regras de espaçamento automático para parágrafos, subtítulos e listas */}
+      <div 
+        className="prose prose-invert max-w-none text-lg leading-relaxed text-gray-200 [&>p]:mb-6 [&>h2]:mt-10 [&>h2]:mb-4 [&>h2]:text-2xl [&>h2]:font-bold [&>ul]:mb-6 [&>ol]:mb-6" 
+        dangerouslySetInnerHTML={{ __html: post.content }} 
+      />
     </article>
   );
 }
