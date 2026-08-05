@@ -111,7 +111,7 @@ export default async function PostPage({ params }: Props) {
     };
   }
 
-  // SISTEMA DE SHORTCODES (Arquitetura Escalável para CTAs)
+  // SISTEMA DE SHORTCODES
   const ctaLaraHtml = `
     <div class="not-prose mt-12 p-8 rounded-2xl bg-gradient-to-r from-emerald-950 to-gray-900 border border-emerald-500/30 text-center shadow-2xl">
       <h3 class="text-2xl font-bold text-white mb-3">
@@ -126,7 +126,7 @@ export default async function PostPage({ params }: Props) {
     </div>
   `;
 
-  // Realiza a substituição do shortcode com validação de segurança
+  // Processa a substituição protegendo contra conteúdos nulos
   const finalContent = post.content 
     ? post.content.replace(/\[CTA_LARA\]/g, ctaLaraHtml)
     : '';
@@ -135,14 +135,14 @@ export default async function PostPage({ params }: Props) {
     <article className="max-w-4xl mx-auto py-8 px-4">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      {/* Título Responsivo: text-2xl no mobile, cresce até text-4xl no desktop */}
-      <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 leading-tight">{post.title}</h1>
+      {/* TÍTULO RESPONSIVO: text-3xl no mobile, cresce até text-5xl em telas grandes */}
+      <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4 leading-tight">{post.title}</h1>
       
       <p className="text-gray-400 text-sm mb-8">
         Por <span className="text-gray-200 font-medium">{post.author || 'Rodolfo Borin'}</span>
       </p>
       
-      {/* Mídia Hero Dinâmica: Exibe vídeo do YouTube se existir; caso contrário, exibe a imagem de capa */}
+      {/* LÓGICA DE MÍDIA HERO: Mostra o vídeo se existir; se não, carrega a capa */}
       {post.youtube_id ? (
         <div className="relative w-full aspect-video my-8 rounded-xl overflow-hidden shadow-lg bg-black">
           <iframe
@@ -166,7 +166,7 @@ export default async function PostPage({ params }: Props) {
         )
       )}
 
-      {/* Conteúdo processado com o Shortcode */}
+      {/* CONTEÚDO PROCESSADO */}
       <div 
         className="prose prose-invert max-w-none text-lg leading-relaxed text-gray-200 [&>p]:mb-6 [&>h2]:mt-10 [&>h2]:mb-4 [&>h2]:text-2xl [&>h2]:font-bold [&>ul]:mb-6 [&>ol]:mb-6 [&_a]:text-emerald-400 [&_a]:font-semibold [&_a]:underline hover:[&_a]:text-emerald-300" 
         dangerouslySetInnerHTML={{ __html: finalContent }} 
