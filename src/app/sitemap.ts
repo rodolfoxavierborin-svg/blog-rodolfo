@@ -1,7 +1,7 @@
 import { MetadataRoute } from 'next';
 import { createClient } from '@supabase/supabase-js';
 
-// 1. Força a rota a ser dinâmica para não quebrar a compilação na Vercel
+// Declaração única para blindar o cache e a Vercel
 export const dynamic = 'force-dynamic';
 export const revalidate = 0; 
 

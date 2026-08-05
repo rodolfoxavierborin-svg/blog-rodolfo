@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 
-// Força o Next.js a revalidar os dados em tempo real
+// Força o Next.js a ser dinâmico e impede erros de build da Vercel
+export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 export default async function Home() {
@@ -58,7 +59,8 @@ export default async function Home() {
                     <span>{featuredPost.category || 'Geral'}</span>
                   </div>
 
-                  <h2 className="text-3xl md:text-4xl font-bold text-gray-100 group-hover:text-blue-400 transition-colors mb-4">
+                  {/* Título Responsivo para Mobile e Desktop */}
+                  <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-100 group-hover:text-blue-400 transition-colors mb-4">
                     {featuredPost.title}
                   </h2>
 
