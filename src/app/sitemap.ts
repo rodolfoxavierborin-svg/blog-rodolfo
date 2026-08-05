@@ -1,43 +1,57 @@
 import { MetadataRoute } from 'next';
 import { createClient } from '@supabase/supabase-js';
 
-// Força o Next.js a consultar o Supabase a cada requisição (sem cache velho)
+// 1. Força a rota a ser dinâmica para não quebrar a compilação na Vercel
+export const dynamic = 'force-dynamic';
 export const revalidate = 0; 
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-const supabase = createClient(supabaseUrl, supabaseKey);
+const BASE_URL = 'https://blog.rodolfoxborin.com.br'; 
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  // Ajustado com N no final
-  const baseUrl = 'https://blog.rodolfoxborin.com.br'; 
-
-  // 1. Rota Estática (Home)
+  // 2. Rotas estáticas padrão
   const staticRoutes: MetadataRoute.Sitemap = [
     {
-      url: baseUrl,
+      url: BASE_URL,
       lastModified: new Date(),
       changeFrequency: 'weekly',
       priority: 1,
     },
   ];
 
-  // 2. Busca posts no Supabase
-  const { data: posts, error } = await supabase
-    .from('posts')
-    .select('slug, created_at');
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-  if (error) {
-    console.error('Erro no Supabase ao gerar sitemap:', error);
+  // Se por algum motivo as variáveis não existirem no build, retorna só a Home para não travar a Vercel
+  if (!supabaseUrl || !supabaseKey) {
+    console.warn('Variáveis do Supabase não encontradas durante a geração do sitemap.');
+    return staticRoutes;
   }
 
-  // 3. Mapeia as URLs dos posts
-  const dynamicRoutes: MetadataRoute.Sitemap = (posts || []).map((post) => ({
-    url: `${baseUrl}/posts/${post.slug}`,
-    lastModified: new Date(post.created_at || new Date()),
-    changeFrequency: 'monthly',
-    priority: 0.8,
-  }));
+  try {
+    const supabase = createClient(supabaseUrl, supabaseKey);
 
-  return [...staticRoutes, ...dynamicRoutes];
+    // 3. Busca os posts no Supabase
+    const { data: posts, error } = await supabase
+      .from('posts')
+      .select('slug, created_at');
+
+    if (error || !posts) {
+      console.error('Erro no Supabase ao gerar sitemap:', error);
+      return staticRoutes;
+    }
+
+    // 4. Mapeia as URLs dos artigos
+    const dynamicRoutes: MetadataRoute.Sitemap = posts.map((post) => ({
+      url: `${BASE_URL}/posts/${post.slug}`,
+      lastModified: post.created_at ? new Date(post.created_at) : new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    }));
+
+    return [...staticRoutes, ...dynamicRoutes];
+
+  } catch (err) {
+    console.error('Erro inesperado na geração do sitemap:', err);
+    return staticRoutes;
+  }
 }

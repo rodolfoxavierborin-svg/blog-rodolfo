@@ -111,7 +111,7 @@ export default async function PostPage({ params }: Props) {
     };
   }
 
-  // SISTEMA DE SHORTCODES
+  // SISTEMA DE SHORTCODES 
   const ctaLaraHtml = `
     <div class="not-prose mt-12 p-8 rounded-2xl bg-gradient-to-r from-emerald-950 to-gray-900 border border-emerald-500/30 text-center shadow-2xl">
       <h3 class="text-2xl font-bold text-white mb-3">
@@ -135,14 +135,14 @@ export default async function PostPage({ params }: Props) {
     <article className="max-w-4xl mx-auto py-8 px-4">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      {/* TÍTULO RESPONSIVO: text-3xl no mobile, cresce até text-5xl em telas grandes */}
+      {/* TÍTULO RESPONSIVO: Fica harmonioso no celular e imponente no Desktop */}
       <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4 leading-tight">{post.title}</h1>
       
       <p className="text-gray-400 text-sm mb-8">
         Por <span className="text-gray-200 font-medium">{post.author || 'Rodolfo Borin'}</span>
       </p>
       
-      {/* LÓGICA DE MÍDIA HERO: Mostra o vídeo se existir; se não, carrega a capa */}
+      {/* LÓGICA DE MÍDIA: Mostra o vídeo se existir; se não, carrega a capa automaticamente */}
       {post.youtube_id ? (
         <div className="relative w-full aspect-video my-8 rounded-xl overflow-hidden shadow-lg bg-black">
           <iframe
