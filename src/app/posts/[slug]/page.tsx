@@ -142,10 +142,10 @@ export default async function PostPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Título de volta ao tamanho original (text-4xl) */}
+      {/* Título */}
       <h1 className="text-4xl font-bold mb-4 leading-tight">{post.title}</h1>
       
-      {/* Exibição do Autor com fallback caso a coluna no Supabase esteja vazia */}
+      {/* Exibição do Autor */}
       <p className="text-gray-400 text-sm mb-8">
         Por <span className="text-gray-200 font-medium">{post.author || 'Rodolfo Borin'}</span>
       </p>
@@ -164,9 +164,9 @@ export default async function PostPage({ params }: Props) {
         </div>
       )}
 
-      {/* Texto do conteúdo com regras de espaçamento automático para parágrafos, subtítulos e listas */}
+      {/* TEXTO E LINKS RENDERIZADOS: Aqui adicionamos o estilo para os links virem bonitos do banco */}
       <div 
-        className="prose prose-invert max-w-none text-lg leading-relaxed text-gray-200 [&>p]:mb-6 [&>h2]:mt-10 [&>h2]:mb-4 [&>h2]:text-2xl [&>h2]:font-bold [&>ul]:mb-6 [&>ol]:mb-6" 
+        className="prose prose-invert max-w-none text-lg leading-relaxed text-gray-200 [&>p]:mb-6 [&>h2]:mt-10 [&>h2]:mb-4 [&>h2]:text-2xl [&>h2]:font-bold [&>ul]:mb-6 [&>ol]:mb-6 [&_a]:text-emerald-400 [&_a]:font-semibold [&_a]:underline hover:[&_a]:text-emerald-300" 
         dangerouslySetInnerHTML={{ __html: post.content }} 
       />
     </article>
