@@ -112,7 +112,7 @@ export default async function PostPage({ params }: Props) {
   }
 
   // SISTEMA DE SHORTCODES (Arquitetura Escalável para CTAs)
-  // Onde quer que você digite [CTA_LARA] no Supabase, esse bloco HTML será renderizado.
+  // Texto do botão ajustado para PRETO (!text-black) com alta legibilidade
   const ctaLaraHtml = `
     <div class="not-prose mt-12 p-8 rounded-2xl bg-gradient-to-r from-emerald-950 to-gray-900 border border-emerald-500/30 text-center shadow-2xl">
       <h3 class="text-2xl font-bold text-white mb-3">
@@ -121,7 +121,7 @@ export default async function PostPage({ params }: Props) {
       <p class="text-gray-300 text-base mb-6 max-w-2xl mx-auto">
         Fale diretamente com a nossa inteligência artificial agora mesmo pelo WhatsApp e descubra como automatizar o atendimento da sua empresa.
       </p>
-      <a href="https://wa.me/5511916636535?text=Ol%C3%A1!%20Vim%20pelo%20artigo%20do%20blog%20e%20quero%20testar%20a%20Chama%20Lara." target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center bg-emerald-500 hover:bg-emerald-600 text-black font-bold text-lg px-8 py-4 rounded-xl transition-all duration-200 transform hover:scale-105 shadow-lg shadow-emerald-500/20 no-underline">
+      <a href="https://wa.me/5511916636535?text=Ol%C3%A1!%20Vim%20pelo%20artigo%20do%20blog%20e%20quero%20testar%20a%20Chama%20Lara." target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center bg-emerald-500 hover:bg-emerald-400 !text-black font-extrabold text-lg px-8 py-4 rounded-xl transition-all duration-200 transform hover:scale-105 shadow-lg shadow-emerald-500/20 !no-underline">
         💬 Chamar a Lara no WhatsApp agora
       </a>
     </div>
