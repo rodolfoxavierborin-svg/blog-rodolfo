@@ -59,11 +59,10 @@ export default async function Home() {
                     <span>{featuredPost.category || 'Geral'}</span>
                   </div>
 
-                  {/* Título Responsivo para Mobile e Desktop */}
-                  <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-100 group-hover:text-blue-400 transition-colors mb-4">
-                    {featuredPost.title}
-                  </h2>
-
+                  {/* Título Responsivo para Mobile e Desktop com Quebra de Linha */}
+<h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-100 group-hover:text-blue-400 transition-colors mb-4 whitespace-pre-line">
+  {featuredPost.title}
+</h2>
                   <p className="text-gray-400 leading-relaxed mb-6 text-lg">
                     {/* Prioriza o excerpt. Se não tiver, corta o content */}
                     {featuredPost.excerpt || (featuredPost.content ? featuredPost.content.substring(0, 180) + '...' : '')}
