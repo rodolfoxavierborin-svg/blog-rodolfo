@@ -6,6 +6,6 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: '*',
       allow: '/',
     },
-    sitemap: 'https://blog.rodolfoxborim.com.br/sitemap.xml',
+    sitemap: 'https://blog.rodolfoxborin.com.br/sitemap.xml',
   }
 }
