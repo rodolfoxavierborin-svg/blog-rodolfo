@@ -34,7 +34,7 @@ export default async function Home() {
       {/* Cabeçalho da Home */}
       <section className="text-center space-y-3">
         <h1 className="text-4xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-purple-400 to-indigo-500">
-          Tecnologia, IA & Finanças
+          Tecnologia, IA & Negócios
         </h1>
         <p className="text-gray-400 text-lg max-w-2xl mx-auto">
           Artigos, tutoriais e análises sobre o ecossistema moderno e inteligência artificial.
