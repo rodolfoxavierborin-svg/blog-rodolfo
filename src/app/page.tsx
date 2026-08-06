@@ -7,8 +7,6 @@ export const revalidate = 0;
 
 export default async function Home() {
   // 1. Busca os posts. 
-  // ATENÇÃO: Estou assumindo que o nome da coluna é 'published'. 
-  // Se no seu banco estiver escrito diferente (ex: 'publish'), mude na linha abaixo.
   const { data: posts, error } = await supabase
     .from('posts')
     .select('*')
@@ -59,11 +57,12 @@ export default async function Home() {
                     <span>{featuredPost.category || 'Geral'}</span>
                   </div>
 
-                  {/* Título Responsivo para Mobile e Desktop com Quebra de Linha */}
-<h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-100 group-hover:text-blue-400 transition-colors mb-4 whitespace-pre-line">
-  {featuredPost.title}
-</h2>
-                  <p className="text-gray-400 leading-relaxed mb-6 text-lg">
+                  {/* Título Responsivo com Quebra de Linha Suportada (whitespace-pre-line) */}
+                  <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-100 group-hover:text-blue-400 transition-colors mb-4 whitespace-pre-line leading-snug">
+                    {featuredPost.title}
+                  </h2>
+
+                  <p className="text-gray-400 leading-relaxed mb-6 text-base md:text-lg">
                     {/* Prioriza o excerpt. Se não tiver, corta o content */}
                     {featuredPost.excerpt || (featuredPost.content ? featuredPost.content.substring(0, 180) + '...' : '')}
                   </p>
@@ -120,7 +119,7 @@ export default async function Home() {
                       <span className="inline-block text-xs font-medium text-purple-400 mb-2 uppercase">
                         {post.category || 'Geral'}
                       </span>
-                      <h3 className="text-lg font-semibold text-gray-200 group-hover:text-blue-400 transition-colors mb-2 line-clamp-2">
+                      <h3 className="text-base md:text-lg font-semibold text-gray-200 group-hover:text-blue-400 transition-colors mb-2 whitespace-pre-line leading-snug">
                         {post.title}
                       </h3>
                       <p className="text-sm text-gray-400 line-clamp-3 mb-4 leading-relaxed">
