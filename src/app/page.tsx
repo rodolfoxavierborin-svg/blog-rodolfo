@@ -57,25 +57,23 @@ export default async function Home() {
                     <span>{featuredPost.category || 'Geral'}</span>
                   </div>
 
-                  {/* Título Responsivo com Quebra de Linha Suportada (whitespace-pre-line) */}
+                  {/* TÍTULO AJUSTADO: text-xl (20px no mobile) e whitespace-pre-line para pular a linha */}
                   <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-100 group-hover:text-blue-400 transition-colors mb-4 whitespace-pre-line leading-snug">
                     {featuredPost.title}
                   </h2>
 
                   <p className="text-gray-400 leading-relaxed mb-6 text-base md:text-lg">
-                    {/* Prioriza o excerpt. Se não tiver, corta o content */}
                     {featuredPost.excerpt || (featuredPost.content ? featuredPost.content.substring(0, 180) + '...' : '')}
                   </p>
 
                   <div className="flex items-center text-sm text-gray-500 gap-4 font-medium">
                     <span>{featuredPost.created_at ? formatDate(featuredPost.created_at) : ''}</span>
                     <span>•</span>
-                    {/* Puxa o nome do autor dinamicamente */}
                     <span>{featuredPost.author_name || 'Rodolfo Borin'}</span>
                   </div>
                 </div>
 
-                {/* Se tiver image_url no banco, exibe a imagem no destaque */}
+                {/* Imagem do Destaque */}
                 {featuredPost.image_url && (
                   <div className="hidden md:block w-1/3 flex-shrink-0">
                     <img 
@@ -103,7 +101,6 @@ export default async function Home() {
               <Link key={post.id} href={`/posts/${post.slug}`}>
                 <div className="group flex flex-col justify-between h-full rounded-xl border border-gray-800 bg-gray-900/40 overflow-hidden transition-all hover:border-gray-700 hover:bg-gray-900/80">
                   
-                  {/* Se tiver imagem, mostra no topo do card */}
                   {post.image_url && (
                     <div className="h-40 w-full overflow-hidden border-b border-gray-800">
                       <img 
@@ -119,6 +116,7 @@ export default async function Home() {
                       <span className="inline-block text-xs font-medium text-purple-400 mb-2 uppercase">
                         {post.category || 'Geral'}
                       </span>
+                      {/* TÍTULO DOS CARDS MENORES também ajustados para suportar a quebra */}
                       <h3 className="text-base md:text-lg font-semibold text-gray-200 group-hover:text-blue-400 transition-colors mb-2 whitespace-pre-line leading-snug">
                         {post.title}
                       </h3>
