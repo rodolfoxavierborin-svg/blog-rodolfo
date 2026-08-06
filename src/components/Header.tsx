@@ -5,7 +5,7 @@ export function Header() {
     <header className="w-full border-b border-gray-800 bg-gray-950/80 backdrop-blur-md sticky top-0 z-50">
       <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
         {/* Logo / Nome do Blog */}
-        <Link href="/" className="text-xl font-bold tracking-tight text-white hover:text-blue-400 transition-colors">
+        <Link href="/" className="text-base sm:text-xl font-bold tracking-tight text-white hover:text-blue-400 transition-colors">
           Rodolfo Borin<span className="text-blue-500">.ai</span>
         </Link>
 
