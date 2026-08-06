@@ -137,7 +137,7 @@ export default async function PostPage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
      {/* TÍTULO RESPONSIVO COM QUEBRA DE LINHA SUPORTADA (whitespace-pre-line) */}
-      <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-4xl font-bold mb-4 leading-tight whitespace-pre-line">
+      <h1 className="text-xl sm:text-3xl md:text-4xl lg:text-4xl font-bold mb-4 leading-tight whitespace-pre-line">
         {post.title}
       </h1>
       
