@@ -136,8 +136,10 @@ export default async function PostPage({ params }: Props) {
     <article className="max-w-2xl mx-auto py-8 px-4">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      {/* TÍTULO RESPONSIVO: Fica harmonioso no celular e imponente no Desktop */}
-      <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4 leading-tight">{post.title}</h1>
+     {/* TÍTULO RESPONSIVO COM QUEBRA DE LINHA SUPORTADA (whitespace-pre-line) */}
+      <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-4 leading-tight whitespace-pre-line">
+        {post.title}
+      </h1>
       
       <p className="text-gray-400 text-sm mb-8">
         Por <span className="text-gray-200 font-medium">{post.author || 'Rodolfo Borin'}</span>
