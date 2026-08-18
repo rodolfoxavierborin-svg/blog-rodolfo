@@ -13,6 +13,7 @@ interface BlogPost {
   description: string;
   content: string;
   publishedAt: string;
+  created_at?: string; // Adicionado para mapear corretamente a data do Supabase
   author: string;
   coverImage: string;
   youtube_id?: string | null;
@@ -46,27 +47,30 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!post) return { title: "Artigo não encontrado" };
 
   const postUrl = `${BASE_URL}/posts/${params.slug}`;
+  // Blindagem: Se não tiver description, usa o título. Se não tiver publishedAt, usa o created_at do banco.
+  const safeDescription = post.description || post.title;
+  const safeDate = post.publishedAt || post.created_at || new Date().toISOString();
 
   return {
     title: `${post.title} | ${SITE_NAME}`,
-    description: post.description,
+    description: safeDescription,
     authors: [{ name: post.author || 'Rodolfo Borin' }],
     alternates: { canonical: postUrl },
     openGraph: {
       title: post.title,
-      description: post.description,
+      description: safeDescription,
       url: postUrl,
       siteName: SITE_NAME,
       locale: "pt_BR",
       type: "article",
-      publishedTime: post.publishedAt,
+      publishedTime: safeDate,
       authors: [post.author || 'Rodolfo Borin'],
       images: [{ url: post.coverImage, width: 1200, height: 630, alt: post.title }],
     },
     twitter: {
       card: "summary_large_image",
       title: post.title,
-      description: post.description,
+      description: safeDescription,
       images: [post.coverImage],
     },
   };
@@ -79,13 +83,17 @@ export default async function PostPage({ params }: Props) {
     notFound(); 
   }
 
+  // Blindagem de SEO para Schema.org (Resolve os erros do GSC)
+  const safeDescription = post.description || post.title;
+  const safeDate = post.publishedAt || post.created_at || new Date().toISOString();
+
   const jsonLd: Record<string, any> = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     "headline": post.title,
-    "description": post.description,
+    "description": safeDescription,
     "image": post.coverImage,
-    "datePublished": post.publishedAt,
+    "datePublished": safeDate,
     "author": {
       "@type": "Person",
       "name": post.author || 'Rodolfo Borin',
@@ -105,9 +113,9 @@ export default async function PostPage({ params }: Props) {
     jsonLd.video = {
       "@type": "VideoObject",
       "name": post.title,
-      "description": post.description,
+      "description": safeDescription, // Corrige o aviso amarelo (description ausente)
       "thumbnailUrl": `https://img.youtube.com/vi/${post.youtube_id}/maxresdefault.jpg`,
-      "uploadDate": post.publishedAt,
+      "uploadDate": safeDate, // Corrige o erro crítico vermelho (uploadDate ausente)
       "embedUrl": `https://www.youtube-nocookie.com/embed/${post.youtube_id}`
     };
   }
