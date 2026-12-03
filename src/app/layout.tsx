@@ -5,12 +5,61 @@ import './globals.css';
 
 import { Header } from '../components/Header';
 import { Footer } from '../components/Footer';
+import {
+  AUTHOR_DEFAULT,
+  GTM_ID,
+  SITE_BRAND_LABEL,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TITLE,
+  SITE_URL,
+} from '@/lib/site';
 
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'Blog - Alta Performance & IA',
-  description: 'Blog sobre tecnologia, inteligência artificial e alta performance.',
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: SITE_TITLE,
+    template: `%s | ${SITE_BRAND_LABEL}`,
+  },
+  description: SITE_DESCRIPTION,
+  authors: [{ name: AUTHOR_DEFAULT, url: `${SITE_URL}/sobre` }],
+  creator: AUTHOR_DEFAULT,
+  publisher: SITE_NAME,
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'pt_BR',
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [
+      {
+        url: '/logo.png',
+        width: 512,
+        height: 512,
+        alt: SITE_NAME,
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: ['/logo.png'],
+  },
 };
 
 export default function RootLayout({
@@ -20,7 +69,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="pt-BR">
-      <GoogleTagManager gtmId="GTM-MQQ8FLFH" />
+      <GoogleTagManager gtmId={GTM_ID} />
       <body className={`${inter.className} bg-gray-950 text-gray-100 min-h-screen flex flex-col`}>
         <Header />
         <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-8">
